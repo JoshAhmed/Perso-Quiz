@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>8-Bit Quiz: Personalisation vs Customisation</title>
+<style>
+  :root{
+    --bg:#0a0f1e;
+    --bg2:#0f1530;
+    --panel:#1d284d;
+    --panel2:#182141;
+    --accent:#34d399;   /* mint */
+    --accent2:#60a5fa;  /* blue */
+    --warn:#f59e0b;     /* amber */
+    --danger:#ef4444;   /* red */
+    --text:#e5e7eb;     /* light */
+    --muted:#9ca3af;    /* grey */
+    --shadow:#000000;
+    --scanline: rgba(255,255,255,0.03);
+    --pixel: 6px;
+  }
+
+  /* Reset-ish */
+  * { box-sizing:border-box; }
+  html,body { height:100%; }
+  body{
+    margin:0;
+    background:
+      linear-gradient(0deg, var(--scanline) 1px, transparent 1px),
+      radial-gradient(circle at 15% 10%, rgba(96,165,250,.08), transparent 50%),
+      radial-gradient(circle at 85% 80%, rgba(52,211,153,.08), transparent 50%),
+      linear-gradient(135deg, var(--bg2), var(--bg));
+    background-size: 100% 3px, 100% 100%, 100% 100%, 100% 100%;
+    color:var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    image-rendering: pixelated;
+  }
+
+  .wrap{
+    max-width: 900px;
+    margin: clamp(12px, 3vh, 28px) auto;
+    padding: 16px;
+  }
+
+  .frame{
+    background:
+      linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px),
+      linear-gradient(0deg, rgba(255,255,255,.06) 1px, transparent 1px),
+      linear-gradient(135deg, var(--panel2), var(--panel));
+    background-size: 12px 12px, 12px 12px, 100% 100%;
+    border: solid var(--text);
+    border-width: 0;
+    box-shadow:
+      0 0 0 var(--pixel) var(--text),
+      0 0 0 calc(var(--pixel)*2) var(--shadow);
+    padding: clamp(16px, 3vw, 24px);
+    position: relative;
+  }
+
+  .title{
+    font-size: clamp(18px, 2.5vw, 28px);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 0 0 10px 0;
+    text-shadow: 0 0 0 var(--text), 4px 4px 0 #000;
+  }
+
+  .subtitle{
+    color:var(--muted);
+    margin: 0 0 18px 0;
+    font-size: clamp(12px, 1.7vw, 14px);
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .card{
+    background: linear-gradient(135deg, #0e1330, #11183a);
+    border: 0;
+    box-shadow:
+      0 0 0 var(--pixel) var(--accent2),
+      0 0 0 calc(var(--pixel)*2) #0009;
+    padding: 14px;
+  }
+
+  .question{
+    font-size: clamp(14px, 2vw, 18px);
+    line-height: 1.45;
+    margin-bottom: 10px;
+  }
+
+  .choice{
+    display:block;
+    margin:8px 0;
+    padding:10px 12px;
+    border:0;
+    background: #0b1130;
+    box-shadow: 0 0 0 4px #253066 inset,
+                0 0 0 var(--pixel) #253066,
+                0 0 0 calc(var(--pixel)*2) #0007;
+    cursor:pointer;
+    text-align:left;
+    font-size: 14px;
+    transition: transform .02s ease-in;
+  }
+
+  .choice[data-selected="true"]{
+    outline: none;
+    box-shadow: 0 0 0 4px #1f7ae0 inset,
+                0 0 0 var(--pixel) var(--accent2),
+                0 0 0 calc(var(--pixel)*2) #0007;
+    transform: translateY(1px);
+  }
+
+  .choice.correct{
+    box-shadow: 0 0 0 4px #1f4d30 inset,
+                0 0 0 var(--pixel) var(--accent),
+                0 0 0 calc(var(--pixel)*2) #0007;
+  }
+  .choice.wrong{
+    box-shadow: 0 0 0 4px #4d1f1f inset,
+                0 0 0 var(--pixel) var(--danger),
+                0 0 0 calc(var(--pixel)*2) #0007;
+  }
+
+  .btn{
+    display:inline-block;
+    background: linear-gradient(#51b6ff, #2460ff);
+    color:white;
+    text-decoration:none;
+    padding:12px 16px;
+    border:0;
+    cursor:pointer;
+    font-weight:700;
+    text-transform: uppercase;
+    letter-spacing:1px;
+    box-shadow:
+      0 0 0 var(--pixel) #0b2b7a,
+      0 0 0 calc(var(--pixel)*2) #000;
+    transition: transform .05s ease-in;
+  }
+  .btn:hover{ transform: translateY(1px); }
+  .btn:active{ transform: translateY(2px); }
+
+  .btn.secondary{
+    background: linear-gradient(#33d4a9, #1f9c7a);
+    box-shadow:
+      0 0 0 var(--pixel) #177158,
+      0 0 0 calc(var(--pixel)*2) #000;
+  }
+  .btn.ghost{
+    background: linear-gradient(#303858, #1f2542);
+    color:#d8d8d8;
+    box-shadow:
+      0 0 0 var(--pixel) #141a35,
+      0 0 0 calc(var(--pixel)*2) #000;
+  }
+
+  .toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin: 14px 0;
+  }
+
+  .progress{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  .bar{
+    width: 210px;
+    height: 14px;
+    background:#0b1130;
+    box-shadow: inset 0 0 0 3px #253066,
+                0 0 0 var(--pixel) #253066,
+                0 0 0 calc(var(--pixel)*2) #0007;
+    position:relative;
+  }
+  .bar > span{
+    display:block;
+    height:100%;
+    width:0%;
+    background: linear-gradient(90deg, #34d399, #60a5fa);
+  }
+
+  .note{
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  .results{
+    display:none;
+    text-align:center;
+  }
+  .results h2{
+    margin: 0 0 8px 0;
+    font-size: clamp(18px, 2.4vw, 26px);
+  }
+  .score{
+    font-size: clamp(28px, 6vw, 52px);
+    margin: 8px 0 10px 0;
+    text-shadow: 4px 4px 0 #000;
+  }
+  .explain{
+    margin-top:12px;
+    padding:10px;
+    background:#0b1130;
+    box-shadow: 0 0 0 4px #253066 inset, 0 0 0 var(--pixel) #253066;
+    text-align:left;
+    font-size: 13px;
+    line-height:1.4;
+  }
+
+  .hud{
+    position:absolute;
+    top:-14px; right:-14px;
+    padding:6px 8px;
+    font-size: 12px;
+    background:#1e2b54;
+    box-shadow: 0 0 0 var(--pixel) #0b1434, 0 0 0 calc(var(--pixel)*2) #000;
+  }
+
+  .blink{
+    animation: blink 1s steps(2, start) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0.35; } }
+
+  /* Responsive tweak */
+  @media (max-width:520px){
+    .bar{ width: 160px; }
+    .toolbar{ flex-direction:column; align-items:stretch; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="frame">
+      <div class="hud">🎮 8-Bit Mode</div>
+      <h1 class="title">Personalisation vs Customisation</h1>
+      <p class="subtitle">10 multiple-choice questions • pick the best answer • good luck!</p>
+
+      <div id="screen-start" class="card" role="region" aria-live="polite">
+        <p style="margin-top:0">Personalisation adapts the experience <em>for</em> the user (often automatically). Customisation lets the user adapt it <em>themselves</em>. Ready to test your knowledge?</p>
+        <div class="toolbar">
+          <button id="startBtn" class="btn">▶ Start</button>
+          <button id="shuffleBtn" class="btn ghost" title="Randomise question order">🔀 Shuffle</button>
+          <span class="note blink">Tip: answers show green/red after you lock them in.</span>
+        </div>
+      </div>
+
+      <div id="quiz" style="display:none">
+        <div class="toolbar">
+          <div class="progress">
+            <strong id="progressText">Q 1/10</strong>
+            <div class="bar" aria-hidden="true"><span id="barFill"></span></div>
+          </div>
+          <div>
+            <button id="lockBtn" class="btn">Lock Answer</button>
+            <button id="nextBtn" class="btn secondary" disabled>Next ▶</button>
+          </div>
+        </div>
+
+        <div id="qCard" class="card">
+          <div id="question" class="question">Question text</div>
+          <div id="choices"></div>
+          <div id="explain" class="explain" style="display:none"></div>
+        </div>
+      </div>
+
+      <div id="screen-results" class="results">
+        <h2>Level Complete!</h2>
+        <div class="score" id="finalScore">0 / 10</div>
+        <p id="finalMsg"></p>
+        <div class="toolbar" style="justify-content:center">
+          <button id="retryBtn" class="btn secondary">⟲ Play Again</button>
+          <button id="reviewBtn" class="btn ghost">📝 Review Answers</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // Lightweight retro bleeps using WebAudio (no external assets)
+  const audioCtx = (typeof AudioContext !== "undefined") ? new AudioContext() :
+                   (typeof webkitAudioContext !== "undefined") ? new webkitAudioContext() : null;
+
+  function beep(type="square", freq=480, ms=120, volume=0.05){
+    if(!audioCtx) return;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    g.gain.value = volume;
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start();
+    setTimeout(()=>{ o.stop(); }, ms);
+  }
+  const sfx = {
+    ok: () => { beep("square", 680, 90, 0.06); setTimeout(()=>beep("square", 900, 80, 0.05), 90); },
+    bad: () => beep("sawtooth", 180, 180, 0.06),
+    ui:  () => beep("triangle", 420, 80, 0.04)
+  };
+
+  const bank = [
+    {
+      q: "Which statement best defines personalisation in digital products?",
+      c: [
+        "Users manually arrange features to suit their needs",
+        "The system adapts content or UI automatically based on data about the user",
+        "A one-size-fits-all layout for everyone",
+        "Providing many settings with default values disabled"
+      ],
+      a: 1,
+      e: "Personalisation is system-driven adaptation (e.g., recommended items, location-aware defaults) using user data or context."
+    },
+    {
+      q: "Which of the following is an example of customisation?",
+      c: [
+        "News feed sorted by an algorithm using your reading history",
+        "Homepage modules you drag to rearrange and pin yourself",
+        "Product recommendations based on similar shoppers",
+        "Automatic dark mode at sunset using device time"
+      ],
+      a: 1,
+      e: "Customisation is user-driven. Rearranging/pinning modules is a change you choose and control."
+    },
+    {
+      q: "A key risk unique to <em>personalisation</em> (vs customisation) is:",
+      c: [
+        "Configuration churn from too many toggles",
+        "Algorithmic bias or filter bubbles shaping what users see",
+        "Users forgetting their password",
+        "Screen size fragmentation"
+      ],
+      a: 1,
+      e: "Because personalisation is automated, biased data/models can create echo chambers or hide diversity of content."
+    },
+    {
+      q: "Which metric most directly indicates personalisation is working?",
+      c: [
+        "Higher average time spent in settings",
+        "Increased CTR or conversion on recommended items",
+        "More bug reports filed",
+        "Lower number of available themes"
+      ],
+      a: 1,
+      e: "When personalised content is relevant, click-through and conversion on those surfaces tends to rise."
+    },
+    {
+      q: "What’s a good guardrail when deploying personalised experiences?",
+      c: [
+        "No explanations to avoid confusing users",
+        "Always lock recommendations so users can't change them",
+        "Provide visibility and controls (e.g., 'Why am I seeing this?' and opt-outs)",
+        "Use hidden tracking only"
+      ],
+      a: 2,
+      e: "Transparency + controls build trust and let users correct the model or opt-out."
+    },
+    {
+      q: "Customisation can hurt UX when:",
+      c: [
+        "Defaults are sensible and users never need to touch settings",
+        "It replaces discoverability with endless configuration choices",
+        "It allows power users to tailor workflows",
+        "It supports accessibility needs"
+      ],
+      a: 1,
+      e: "Too many choices create cognitive load; good products balance strong defaults with optional tweaks."
+    },
+    {
+      q: "Which data is most commonly used to drive personalisation (legally and ethically handled)?",
+      c: [
+        "User’s interaction history and context (e.g., location, time)",
+        "Plaintext passwords",
+        "Unrelated third-party data scraped without consent",
+        "Random number seeds"
+      ],
+      a: 0,
+      e: "Behavioural and contextual signals—when collected with consent—fuel relevant personalisation."
+    },
+    {
+      q: "In an e-commerce app, which is <em>personalisation</em> and which is <em>customisation</em>?",
+      c: [
+        "Personalisation: colour theme • Customisation: similar-items carousel",
+        "Personalisation: saved address you entered • Customisation: one-click reorder",
+        "Personalisation: 'Recommended for you' • Customisation: user-set price filters saved as default",
+        "Personalisation: global nav order you drag • Customisation: auto-applied coupons"
+      ],
+      a: 2,
+      e: "Recommendations are automated and data-driven (personalisation). Saving the filters a user chose is customisation."
+    },
+    {
+      q: "Best practice for evaluating a new personalisation model:",
+      c: [
+        "Ship to 100% of users immediately",
+        "A/B test against a strong baseline with holdout groups",
+        "Use only offline metrics; online tests are unnecessary",
+        "Trust vendor defaults without review"
+      ],
+      a: 1,
+      e: "A/B tests with holdouts validate real impact and catch regressions or bias."
+    },
+    {
+      q: "From a privacy standpoint, which approach most reduces risk while still enabling personalisation?",
+      c: [
+        "Collect everything; sort it out later",
+        "Use consented, minimal data with clear retention limits",
+        "Store all data indefinitely for 'future insights'",
+        "Share raw logs broadly for faster experiments"
+      ],
+      a: 1,
+      e: "Data minimisation + consent + retention limits meet common privacy principles while supporting relevance."
+    }
+  ];
+
+  // DOM refs
+  const startScreen = document.getElementById('screen-start');
+  const quizEl = document.getElementById('quiz');
+  const qCard = document.getElementById('qCard');
+  const qText = document.getElementById('question');
+  const choicesEl = document.getElementById('choices');
+  const explainEl = document.getElementById('explain');
+  const lockBtn = document.getElementById('lockBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const progressText = document.getElementById('progressText');
+  const barFill = document.getElementById('barFill');
+  const startBtn = document.getElementById('startBtn');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const resultsScreen = document.getElementById('screen-results');
+  const finalScore = document.getElementById('finalScore');
+  const finalMsg = document.getElementById('finalMsg');
+  const retryBtn = document.getElementById('retryBtn');
+  const reviewBtn = document.getElementById('reviewBtn');
+
+  let order = [...bank.keys()];
+  let i = 0;
+  let score = 0;
+  let selected = null;
+  let locked = false;
+  const answers = []; // {qIndex, picked, correct}
+
+  function shuffle(arr){
+    for(let j=arr.length-1;j>0;j--){
+      const k = Math.floor(Math.random()*(j+1));
+      [arr[j],arr[k]]=[arr[k],arr[j]];
+    }
+    return arr;
+  }
+
+  function showScreen(el){
+    [startScreen, quizEl, resultsScreen].forEach(x=>x.style.display='none');
+    el.style.display = (el===quizEl) ? 'block' : (el===resultsScreen ? 'block' : 'block');
+  }
+
+  function render(){
+    const idx = order[i];
+    const item = bank[idx];
+    progressText.textContent = `Q ${i+1}/${bank.length}`;
+    barFill.style.width = `${((i)/bank.length)*100}%`;
+    qText.innerHTML = item.q;
+    choicesEl.innerHTML = '';
+    explainEl.style.display = 'none';
+    explainEl.textContent = '';
+    selected = null;
+    locked = false;
+    nextBtn.disabled = true;
+
+    item.c.forEach((opt, ci) => {
+      const b = document.createElement('button');
+      b.className = 'choice';
+      b.type = 'button';
+      b.setAttribute('data-selected','false');
+      b.innerHTML = `<span style="opacity:.8">(${String.fromCharCode(65+ci)})</span> ${opt}`;
+      b.addEventListener('click', () => {
+        if(locked) return;
+        [...choicesEl.children].forEach(x=>x.dataset.selected='false');
+        b.dataset.selected = 'true';
+        selected = ci;
+        sfx.ui();
+      });
+      choicesEl.appendChild(b);
+    });
+  }
+
+  function lockAnswer(){
+    if(locked) return;
+    if(selected===null){
+      // gentle nudge
+      sfx.ui();
+      qCard.classList.add('blink');
+      setTimeout(()=>qCard.classList.remove('blink'), 400);
+      return;
+    }
+    locked = true;
+    const idx = order[i];
+    const item = bank[idx];
+    const correct = selected === item.a;
+
+    // Mark styles
+    [...choicesEl.children].forEach((btn, ci) => {
+      if(ci===item.a) btn.classList.add('correct');
+      if(ci===selected && !correct) btn.classList.add('wrong');
+      btn.disabled = true;
+    });
+
+    // Explanation
+    explainEl.style.display = 'block';
+    explainEl.innerHTML = `<strong>${correct ? 'Correct!' : 'Not quite.'}</strong> ${item.e}`;
+
+    // Score
+    if(correct){ score++; sfx.ok(); } else { sfx.bad(); }
+    answers.push({ qIndex: idx, picked: selected, correct });
+
+    nextBtn.disabled = false;
+    barFill.style.width = `${((i+1)/bank.length)*100}%`;
+  }
+
+  function next(){
+    if(!locked) return;
+    if(i < bank.length-1){
+      i++;
+      render();
+    } else {
+      // Results
+      finalScore.textContent = `${score} / ${bank.length}`;
+      let msg = "Nice run!";
+      if(score === bank.length) msg = "Perfection! S-Tier 🎉";
+      else if(score >= 8) msg = "Great job — you're a personalisation pro.";
+      else if(score >= 5) msg = "Solid! Review the notes to level up.";
+      else msg = "Keep practicing — the explanations will help.";
+      finalMsg.textContent = msg;
+      showScreen(resultsScreen);
+      sfx.ui();
+    }
+  }
+
+  function start(shuffled=false){
+    order = [...bank.keys()];
+    if(shuffled) shuffle(order);
+    i = 0; score = 0; selected = null; locked = false;
+    answers.length = 0;
+    showScreen(quizEl);
+    render();
+    sfx.ui();
+  }
+
+  function review(){
+    // Simple review: iterate answers and alert a compact summary.
+    const lines = answers.map((a, idx) => {
+      const q = bank[a.qIndex];
+      const pick = a.picked!=null ? String.fromCharCode(65+a.picked) : "-";
+      const correct = String.fromCharCode(65+q.a);
+      return `Q${idx+1}: ${strip(q.q)}\nYour answer: ${pick} • Correct: ${correct}\n— ${strip(q.e)}\n`;
+    });
+    alert(lines.join("\n"));
+  }
+
+  function strip(html){
+    const div = document.createElement('div');
+    div.innerHTML = html;
+    return (div.textContent || div.innerText || "").trim();
+  }
+
+  // Events
+  startBtn.addEventListener('click', ()=>start(false));
+  shuffleBtn.addEventListener('click', ()=>start(true));
+  lockBtn.addEventListener('click', lockAnswer);
+  nextBtn.addEventListener('click', next);
+  retryBtn.addEventListener('click', ()=>start(true));
+  reviewBtn.addEventListener('click', review);
+
+  // Keyboard shortcuts: A/B/C/D to pick, Enter to lock/next
+  window.addEventListener('keydown', (e)=>{
+    if(quizEl.style.display === 'none') return;
+    const key = e.key.toLowerCase();
+    if(['a','b','c','d'].includes(key) && !locked){
+      const idx = ['a','b','c','d'].indexOf(key);
+      const btn = choicesEl.children[idx];
+      if(btn){ btn.click(); }
+    } else if(e.key === 'Enter'){
+      if(!locked) lockAnswer(); else next();
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
